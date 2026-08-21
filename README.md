@@ -46,6 +46,6 @@ cd frontend
 npm install
 npm run dev
 
-Open the HTTPS URL shown by Vite.
+Open the HTTPS URL shown by Vite
 
 If the browser shows a certificate warning for the local HTTPS backend, open https://localhost:5000 first and accept the local certificate warning, then refresh the frontend.
