@@ -1,0 +1,203 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #080b1a;
+  color: #f5f3ff;
+}
+
+.app {
+  width: 90%;
+  max-width: 900px;
+  margin: 40px auto;
+}
+
+/* Main heading */
+
+h1 {
+  text-align: center;
+  color: #a78bfa;
+  font-size: 38px;
+  margin-bottom: 35px;
+}
+
+/* Section headings */
+
+h2 {
+  margin-top: 35px;
+  margin-bottom: 15px;
+  color: #c4b5fd;
+}
+
+h3 {
+  color: #ddd6fe;
+  font-weight: normal;
+}
+
+/* Event card */
+
+.event-card {
+  background: linear-gradient(135deg, #11162d, #17113a);
+  padding: 25px;
+  margin-bottom: 25px;
+  border-radius: 16px;
+  border: 1px solid #4c1d95;
+  box-shadow: 0 0 25px rgba(124, 58, 237, 0.15);
+}
+
+.event-card h2 {
+  margin-top: 0;
+  color: #c4b5fd;
+}
+
+.event-card p {
+  color: #c7c9e8;
+}
+
+.event-card strong {
+  color: #a78bfa;
+}
+
+/* Check-in form */
+
+form {
+  background: #11162d;
+  padding: 30px;
+  border-radius: 16px;
+  border: 1px solid #292e52;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+/* Inputs */
+
+input {
+  width: 100%;
+  padding: 14px;
+  margin-bottom: 16px;
+  border: 1px solid #363b61;
+  border-radius: 9px;
+  background: #0b1024;
+  color: #ffffff;
+  font-size: 16px;
+}
+
+input::placeholder {
+  color: #8b91b5;
+}
+
+input:focus {
+  outline: none;
+  border-color: #8b5cf6;
+  box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.2);
+}
+
+/* Check-in button */
+
+button {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 9px;
+  background: #7c3aed;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+button:hover {
+  background: #8b5cf6;
+  transform: translateY(-1px);
+}
+
+/* Messages */
+
+p {
+  margin-top: 15px;
+}
+
+/* Divider */
+
+hr {
+  margin: 40px 0;
+  border: none;
+  border-top: 1px solid #292e52;
+}
+
+/* Attendee grid */
+
+.attendee-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(280px, 1fr)
+  );
+  gap: 18px;
+  margin-top: 20px;
+}
+
+/* Attendee card */
+
+.attendee-card {
+  background: linear-gradient(
+    145deg,
+    #11162d,
+    #17113a
+  );
+
+  border: 1px solid #292e52;
+  border-radius: 14px;
+  padding: 20px;
+
+  transition: 0.2s ease;
+}
+
+.attendee-card:hover {
+  border-color: #7c3aed;
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(124, 58, 237, 0.15);
+}
+
+/* Attendee header */
+
+.attendee-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 15px;
+}
+
+.attendee-header h3 {
+  margin: 0 0 8px;
+  color: #c4b5fd;
+}
+
+/* Checked-in badge */
+
+.checked-badge {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 20px;
+  background: rgba(124, 58, 237, 0.15);
+  color: #a78bfa;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+/* Attendee ID */
+
+.attendee-id {
+  color: #7177a0;
+  font-size: 13px;
+}
+
+/* Attendee information */
+
+.attendee-card p {
+  color: #b8bbd4;
+  font-size: 14px;
+}
