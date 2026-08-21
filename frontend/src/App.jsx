@@ -9,7 +9,7 @@ import "./App.css";
 
 const API =
     import.meta.env.VITE_API_URL ||
-    "https://192.168.0.102:5000";
+    "https://localhost:5000";
 
 // ======================================================
 // API HELPER
