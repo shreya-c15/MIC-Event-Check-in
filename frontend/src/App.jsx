@@ -6,10 +6,16 @@ import "./App.css";
 // ======================================================
 // API CONFIG
 // ======================================================
+// IMPORTANT:
+// Empty string means API requests use the Vite proxy.
+// Example:
+// fetch("/api/auth/login")
+//        |
+//        v
+// Vite proxy -> https://localhost:5000
+// ======================================================
 
-const API =
-    import.meta.env.VITE_API_URL ||
-    "https://localhost:5000";
+const API = "";
 
 // ======================================================
 // API HELPER
@@ -42,9 +48,7 @@ async function apiRequest(endpoint, options = {}) {
         let data;
 
         if (
-            contentType.includes(
-                "application/json"
-            )
+            contentType.includes("application/json")
         ) {
             data = await response.json();
         } else {
@@ -55,23 +59,17 @@ async function apiRequest(endpoint, options = {}) {
             throw new Error(
                 typeof data === "string"
                     ? data
-                    : data.message ||
-                      "Request failed."
+                    : data?.message || "Request failed."
             );
         }
 
         return data;
 
     } catch (error) {
-
-        console.error(
-            "API Error:",
-            error
-        );
+        console.error("API Error:", error);
 
         if (
-            error.message ===
-                "Failed to fetch" ||
+            error.message === "Failed to fetch" ||
             error.name === "TypeError"
         ) {
             throw new Error(
@@ -91,23 +89,19 @@ export default function App() {
 
     const [user, setUser] = useState(() => {
         try {
-            return JSON.parse(
-                localStorage.getItem(
-                    "mic_user"
-                )
-            );
+            const savedUser =
+                localStorage.getItem("mic_user");
+
+            return savedUser
+                ? JSON.parse(savedUser)
+                : null;
+
         } catch {
             return null;
         }
     });
 
-    const [page, setPage] =
-        useState("home");
-
-    function handleLogin(
-        userData,
-        token
-    ) {
+    function handleLogin(userData, token) {
 
         localStorage.setItem(
             "mic_token",
@@ -120,15 +114,6 @@ export default function App() {
         );
 
         setUser(userData);
-
-        if (
-            userData.role ===
-            "organizer"
-        ) {
-            setPage("organizer");
-        } else {
-            setPage("attendee");
-        }
     }
 
     function logout() {
@@ -142,7 +127,6 @@ export default function App() {
         );
 
         setUser(null);
-        setPage("home");
     }
 
     if (!user) {
@@ -166,9 +150,7 @@ export default function App() {
 
                     <span>
                         Welcome,{" "}
-                        <b>
-                            {user.name}
-                        </b>
+                        <b>{user.name}</b>
                     </span>
 
                     <button
@@ -182,8 +164,7 @@ export default function App() {
 
             </header>
 
-            {user.role ===
-            "organizer" ? (
+            {user.role === "organizer" ? (
                 <OrganizerDashboard />
             ) : (
                 <AttendeeDashboard />
@@ -194,12 +175,10 @@ export default function App() {
 }
 
 // ======================================================
-// LOGIN
+// LOGIN / REGISTER
 // ======================================================
 
-function LoginPage({
-    onLogin
-}) {
+function LoginPage({ onLogin }) {
 
     const [mode, setMode] =
         useState("login");
@@ -243,33 +222,28 @@ function LoginPage({
             const body =
                 mode === "login"
                     ? {
-                          email,
-                          password
-                      }
+                        email,
+                        password
+                    }
                     : {
-                          name,
-                          email,
-                          password,
-                          role
-                      };
+                        name,
+                        email,
+                        password,
+                        role
+                    };
 
             const data =
                 await apiRequest(
                     endpoint,
                     {
                         method: "POST",
-                        body: JSON.stringify(
-                            body
-                        )
+                        body: JSON.stringify(body)
                     }
                 );
 
-            if (
-                mode ===
-                "register"
-            ) {
-                setSuccess(
-                    "Account created successfully! Logging you in..."
+            if (!data?.user || !data?.token) {
+                throw new Error(
+                    "Server returned an invalid authentication response."
                 );
             }
 
@@ -301,8 +275,7 @@ function LoginPage({
                 </h1>
 
                 <p className="subtitle">
-                    {mode ===
-                    "login"
+                    {mode === "login"
                         ? "Login to continue"
                         : "Create your account"}
                 </p>
@@ -319,12 +292,9 @@ function LoginPage({
                     </div>
                 )}
 
-                <form
-                    onSubmit={submit}
-                >
+                <form onSubmit={submit}>
 
-                    {mode ===
-                        "register" && (
+                    {mode === "register" && (
                         <>
                             <label>
                                 Name
@@ -332,18 +302,13 @@ function LoginPage({
 
                             <input
                                 type="text"
-                                value={
-                                    name
-                                }
-                                onChange={(
-                                    e
-                                ) =>
+                                value={name}
+                                onChange={(e) =>
                                     setName(
-                                        e
-                                            .target
-                                            .value
+                                        e.target.value
                                     )
                                 }
+                                placeholder="Your name"
                                 required
                             />
                         </>
@@ -356,12 +321,9 @@ function LoginPage({
                     <input
                         type="email"
                         value={email}
-                        onChange={(
-                            e
-                        ) =>
+                        onChange={(e) =>
                             setEmail(
-                                e.target
-                                    .value
+                                e.target.value
                             )
                         }
                         placeholder="you@example.com"
@@ -374,38 +336,27 @@ function LoginPage({
 
                     <input
                         type="password"
-                        value={
-                            password
-                        }
-                        onChange={(
-                            e
-                        ) =>
+                        value={password}
+                        onChange={(e) =>
                             setPassword(
-                                e.target
-                                    .value
+                                e.target.value
                             )
                         }
+                        placeholder="Password"
                         required
                     />
 
-                    {mode ===
-                        "register" && (
+                    {mode === "register" && (
                         <>
                             <label>
                                 Role
                             </label>
 
                             <select
-                                value={
-                                    role
-                                }
-                                onChange={(
-                                    e
-                                ) =>
+                                value={role}
+                                onChange={(e) =>
                                     setRole(
-                                        e
-                                            .target
-                                            .value
+                                        e.target.value
                                     )
                                 }
                             >
@@ -423,16 +374,13 @@ function LoginPage({
                     <button
                         type="submit"
                         className="primary-btn"
-                        disabled={
-                            loading
-                        }
+                        disabled={loading}
                     >
                         {loading
                             ? "Please wait..."
-                            : mode ===
-                              "login"
-                            ? "Login"
-                            : "Create Account"}
+                            : mode === "login"
+                                ? "Login"
+                                : "Create Account"}
                     </button>
 
                 </form>
@@ -442,18 +390,17 @@ function LoginPage({
                     onClick={() => {
 
                         setMode(
-                            mode ===
-                            "login"
+                            mode === "login"
                                 ? "register"
                                 : "login"
                         );
 
                         setError("");
                         setSuccess("");
+
                     }}
                 >
-                    {mode ===
-                    "login"
+                    {mode === "login"
                         ? "Create a new account"
                         : "Already have an account? Login"}
                 </button>
@@ -512,7 +459,11 @@ function OrganizerDashboard() {
                     "/api/events"
                 );
 
-            setEvents(data);
+            setEvents(
+                Array.isArray(data)
+                    ? data
+                    : []
+            );
 
         } catch (err) {
 
@@ -533,9 +484,7 @@ function OrganizerDashboard() {
             );
 
         return () =>
-            clearInterval(
-                interval
-            );
+            clearInterval(interval);
 
     }, []);
 
@@ -553,12 +502,17 @@ function OrganizerDashboard() {
                     "/api/events",
                     {
                         method: "POST",
-                        body: JSON.stringify({
-                            name,
-                            date,
-                            venue,
-                            capacity
-                        })
+
+                        body:
+                            JSON.stringify({
+                                name,
+                                date,
+                                venue,
+                                capacity:
+                                    Number(
+                                        capacity
+                                    )
+                            })
                     }
                 );
 
@@ -581,9 +535,7 @@ function OrganizerDashboard() {
         }
     }
 
-    async function exportEvent(
-        eventId
-    ) {
+    async function exportEvent(eventId) {
 
         try {
 
@@ -594,7 +546,7 @@ function OrganizerDashboard() {
 
             const response =
                 await fetch(
-                    `${API}/api/events/${eventId}/export`,
+                    `/api/events/${eventId}/export`,
                     {
                         headers: {
                             Authorization:
@@ -618,18 +570,13 @@ function OrganizerDashboard() {
                 );
 
             const a =
-                document.createElement(
-                    "a"
-                );
+                document.createElement("a");
 
             a.href = url;
-
             a.download =
                 "event_attendees.csv";
 
-            document.body.appendChild(
-                a
-            );
+            document.body.appendChild(a);
 
             a.click();
 
@@ -648,13 +595,16 @@ function OrganizerDashboard() {
     }
 
     const filteredEvents =
-        events.filter(
-            (event) =>
-                `${event.name} ${event.venue} ${event.eventCode}`
-                    .toLowerCase()
-                    .includes(
-                        search.toLowerCase()
-                    )
+        events.filter((event) =>
+            `${event.name || ""} ${
+                event.venue || ""
+            } ${
+                event.eventCode || ""
+            }`
+                .toLowerCase()
+                .includes(
+                    search.toLowerCase()
+                )
         );
 
     return (
@@ -683,21 +633,16 @@ function OrganizerDashboard() {
                 </h3>
 
                 <form
-                    onSubmit={
-                        createEvent
-                    }
+                    onSubmit={createEvent}
                     className="event-form"
                 >
 
                     <input
                         placeholder="Event Name"
                         value={name}
-                        onChange={(
-                            e
-                        ) =>
+                        onChange={(e) =>
                             setName(
-                                e.target
-                                    .value
+                                e.target.value
                             )
                         }
                         required
@@ -706,12 +651,9 @@ function OrganizerDashboard() {
                     <input
                         type="date"
                         value={date}
-                        onChange={(
-                            e
-                        ) =>
+                        onChange={(e) =>
                             setDate(
-                                e.target
-                                    .value
+                                e.target.value
                             )
                         }
                         required
@@ -720,12 +662,9 @@ function OrganizerDashboard() {
                     <input
                         placeholder="Venue"
                         value={venue}
-                        onChange={(
-                            e
-                        ) =>
+                        onChange={(e) =>
                             setVenue(
-                                e.target
-                                    .value
+                                e.target.value
                             )
                         }
                     />
@@ -734,15 +673,10 @@ function OrganizerDashboard() {
                         type="number"
                         min="1"
                         placeholder="Capacity"
-                        value={
-                            capacity
-                        }
-                        onChange={(
-                            e
-                        ) =>
+                        value={capacity}
+                        onChange={(e) =>
                             setCapacity(
-                                e.target
-                                    .value
+                                e.target.value
                             )
                         }
                         required
@@ -769,28 +703,25 @@ function OrganizerDashboard() {
 
                     <input
                         className="search"
-                        placeholder="🔍 Search events..."
-                        value={
-                            search
-                        }
-                        onChange={(
-                            e
-                        ) =>
+                        placeholder="Search events..."
+                        value={search}
+                        onChange={(e) =>
                             setSearch(
-                                e.target
-                                    .value
+                                e.target.value
                             )
                         }
                     />
 
                 </div>
 
-                {filteredEvents.length ===
-                0 ? (
+                {filteredEvents.length === 0 ? (
+
                     <p>
                         No events found.
                     </p>
+
                 ) : (
+
                     <div className="event-grid">
 
                         {filteredEvents.map(
@@ -798,22 +729,16 @@ function OrganizerDashboard() {
 
                                 <div
                                     className="event-card"
-                                    key={
-                                        event.id
-                                    }
+                                    key={event.id}
                                 >
 
                                     <h3>
-                                        {
-                                            event.name
-                                        }
+                                        {event.name}
                                     </h3>
 
                                     <p>
                                         📅{" "}
-                                        {
-                                            event.date
-                                        }
+                                        {event.date}
                                     </p>
 
                                     <p>
@@ -878,10 +803,11 @@ function OrganizerDashboard() {
                                                 setShowScanner(
                                                     true
                                                 );
+
                                             }}
                                             className="primary-btn"
                                         >
-                                            📷 Scan QR
+                                            Scan QR
                                         </button>
 
                                         <button
@@ -892,7 +818,7 @@ function OrganizerDashboard() {
                                             }
                                             className="secondary-btn"
                                         >
-                                            📄 Export CSV
+                                            Export CSV
                                         </button>
 
                                     </div>
@@ -908,9 +834,8 @@ function OrganizerDashboard() {
 
             {showScanner && (
                 <ScannerModal
-                    event={
-                        selectedEvent
-                    }
+                    event={selectedEvent}
+
                     onClose={() => {
 
                         setShowScanner(
@@ -920,16 +845,17 @@ function OrganizerDashboard() {
                         setSelectedEvent(
                             null
                         );
+
                     }}
-                    onSuccess={(
-                        msg
-                    ) => {
+
+                    onSuccess={(msg) => {
 
                         setCheckinMessage(
                             msg
                         );
 
                         loadEvents();
+
                     }}
                 />
             )}
@@ -974,8 +900,7 @@ function ScannerModal({
 
     useEffect(() => {
 
-        mountedRef.current =
-            true;
+        mountedRef.current = true;
 
         let scanner = null;
 
@@ -986,22 +911,12 @@ function ScannerModal({
                 setError("");
                 setMessage("");
 
-                // ------------------------------------------
-                // HTTPS / SECURE CONTEXT CHECK
-                // ------------------------------------------
-
-                if (
-                    !window.isSecureContext
-                ) {
+                if (!window.isSecureContext) {
 
                     throw new Error(
-                        "This page is not being treated as HTTPS. Open the frontend using https://192.168.0.102:5173"
+                        "This page is not being treated as HTTPS. Open the HTTPS frontend URL."
                     );
                 }
-
-                // ------------------------------------------
-                // CAMERA SUPPORT CHECK
-                // ------------------------------------------
 
                 if (
                     !navigator.mediaDevices ||
@@ -1012,10 +927,6 @@ function ScannerModal({
                         "Camera access is not available in this browser."
                     );
                 }
-
-                // ------------------------------------------
-                // EXPLICITLY REQUEST CAMERA PERMISSION
-                // ------------------------------------------
 
                 const stream =
                     await navigator.mediaDevices.getUserMedia(
@@ -1030,24 +941,15 @@ function ScannerModal({
                         }
                     );
 
-                // We only requested permission.
-                // html5-qrcode will open its own camera.
                 stream
                     .getTracks()
-                    .forEach(
-                        (track) =>
-                            track.stop()
+                    .forEach((track) =>
+                        track.stop()
                     );
 
-                if (
-                    !mountedRef.current
-                ) {
+                if (!mountedRef.current) {
                     return;
                 }
-
-                // ------------------------------------------
-                // CREATE SCANNER
-                // ------------------------------------------
 
                 scanner =
                     new Html5Qrcode(
@@ -1057,15 +959,12 @@ function ScannerModal({
                 scannerRef.current =
                     scanner;
 
-                // ------------------------------------------
-                // START SCANNER
-                // ------------------------------------------
-
                 await scanner.start(
                     {
                         facingMode:
                             "environment"
                     },
+
                     {
                         fps: 15,
 
@@ -1077,9 +976,7 @@ function ScannerModal({
                         aspectRatio: 1
                     },
 
-                    async (
-                        decodedText
-                    ) => {
+                    async (decodedText) => {
 
                         if (
                             processingRef.current
@@ -1091,7 +988,7 @@ function ScannerModal({
                             true;
 
                         setMessage(
-                            "🔍 QR detected. Checking in..."
+                            "QR detected. Checking in..."
                         );
 
                         try {
@@ -1104,15 +1001,13 @@ function ScannerModal({
                                             "POST",
 
                                         body:
-                                            JSON.stringify(
-                                                {
-                                                    qrToken:
-                                                        decodedText,
+                                            JSON.stringify({
+                                                qrToken:
+                                                    decodedText,
 
-                                                    source:
-                                                        "online"
-                                                }
-                                            )
+                                                source:
+                                                    "online"
+                                            })
                                     }
                                 );
 
@@ -1123,7 +1018,10 @@ function ScannerModal({
                                 "Attendee";
 
                             const successMessage =
-                                `✅ ${data.message} — ${attendeeName}`;
+                                `✅ ${
+                                    data.message ||
+                                    "Check-in successful"
+                                } — ${attendeeName}`;
 
                             setMessage(
                                 successMessage
@@ -1133,7 +1031,6 @@ function ScannerModal({
                                 successMessage
                             );
 
-                            // Stop scanner
                             try {
                                 await scanner.stop();
                             } catch {}
@@ -1153,7 +1050,6 @@ function ScannerModal({
                         }
                     },
 
-                    // QR scan errors are normal
                     () => {}
                 );
 
@@ -1188,10 +1084,6 @@ function ScannerModal({
 
         startScanner();
 
-        // ------------------------------------------
-        // CLEANUP
-        // ------------------------------------------
-
         return () => {
 
             mountedRef.current =
@@ -1200,15 +1092,11 @@ function ScannerModal({
             const activeScanner =
                 scannerRef.current;
 
-            if (
-                activeScanner
-            ) {
+            if (activeScanner) {
 
                 activeScanner
                     .stop()
-                    .catch(
-                        () => {}
-                    )
+                    .catch(() => {})
                     .finally(() => {
 
                         try {
@@ -1252,7 +1140,7 @@ function ScannerModal({
             <div className="scanner-modal">
 
                 <h2>
-                    📷 Scan Attendee QR
+                    Scan Attendee QR
                 </h2>
 
                 <p className="scanner-event">
@@ -1265,7 +1153,7 @@ function ScannerModal({
                 {!cameraReady &&
                     !error && (
                         <div className="camera-loading">
-                            📷 Starting camera...
+                            Starting camera...
                         </div>
                     )}
 
@@ -1276,7 +1164,7 @@ function ScannerModal({
 
                 {cameraReady && (
                     <div className="scanner-status">
-                        🟢 Camera ready
+                        Camera ready
                         <br />
                         Point the camera at
                         the attendee QR code.
@@ -1297,11 +1185,9 @@ function ScannerModal({
 
                 <button
                     className="secondary-btn close-scanner-btn"
-                    onClick={
-                        closeScanner
-                    }
+                    onClick={closeScanner}
                 >
-                    ✕ Close Scanner
+                    Close Scanner
                 </button>
 
             </div>
@@ -1340,7 +1226,11 @@ function AttendeeDashboard() {
                     "/api/events/available"
                 );
 
-            setEvents(data);
+            setEvents(
+                Array.isArray(data)
+                    ? data
+                    : []
+            );
 
         } catch (err) {
 
@@ -1360,7 +1250,9 @@ function AttendeeDashboard() {
                 );
 
             setRegistrations(
-                data
+                Array.isArray(data)
+                    ? data
+                    : []
             );
 
         } catch (err) {
@@ -1378,9 +1270,7 @@ function AttendeeDashboard() {
 
     }, []);
 
-    async function register(
-        eventId
-    ) {
+    async function register(eventId) {
 
         setMessage("");
         setError("");
@@ -1429,18 +1319,16 @@ function AttendeeDashboard() {
             setRegistrations(
                 (current) =>
                     current.map(
-                        (
-                            registration
-                        ) =>
+                        (registration) =>
                             registration.id ===
                             registrationId
                                 ? {
-                                      ...registration,
-                                      qrToken:
-                                          data.qrToken,
-                                      qrExpiresAt:
-                                          data.qrExpiresAt
-                                  }
+                                    ...registration,
+                                    qrToken:
+                                        data.qrToken,
+                                    qrExpiresAt:
+                                        data.qrExpiresAt
+                                }
                                 : registration
                     )
             );
@@ -1454,13 +1342,16 @@ function AttendeeDashboard() {
     }
 
     const filteredEvents =
-        events.filter(
-            (event) =>
-                `${event.name} ${event.venue} ${event.eventCode}`
-                    .toLowerCase()
-                    .includes(
-                        search.toLowerCase()
-                    )
+        events.filter((event) =>
+            `${event.name || ""} ${
+                event.venue || ""
+            } ${
+                event.eventCode || ""
+            }`
+                .toLowerCase()
+                .includes(
+                    search.toLowerCase()
+                )
         );
 
     return (
@@ -1492,28 +1383,25 @@ function AttendeeDashboard() {
 
                     <input
                         className="search"
-                        placeholder="🔍 Search events..."
-                        value={
-                            search
-                        }
-                        onChange={(
-                            e
-                        ) =>
+                        placeholder="Search events..."
+                        value={search}
+                        onChange={(e) =>
                             setSearch(
-                                e.target
-                                    .value
+                                e.target.value
                             )
                         }
                     />
 
                 </div>
 
-                {filteredEvents.length ===
-                0 ? (
+                {filteredEvents.length === 0 ? (
+
                     <p>
                         No events found.
                     </p>
+
                 ) : (
+
                     <div className="event-grid">
 
                         {filteredEvents.map(
@@ -1521,22 +1409,16 @@ function AttendeeDashboard() {
 
                                 <div
                                     className="event-card"
-                                    key={
-                                        event.id
-                                    }
+                                    key={event.id}
                                 >
 
                                     <h3>
-                                        {
-                                            event.name
-                                        }
+                                        {event.name}
                                     </h3>
 
                                     <p>
                                         📅{" "}
-                                        {
-                                            event.date
-                                        }
+                                        {event.date}
                                     </p>
 
                                     <p>
@@ -1566,8 +1448,9 @@ function AttendeeDashboard() {
                                     <button
                                         className="primary-btn"
                                         disabled={
-                                            event.spotsLeft <=
-                                            0
+                                            Number(
+                                                event.spotsLeft
+                                            ) <= 0
                                         }
                                         onClick={() =>
                                             register(
@@ -1575,8 +1458,9 @@ function AttendeeDashboard() {
                                             )
                                         }
                                     >
-                                        {event.spotsLeft <=
-                                        0
+                                        {Number(
+                                            event.spotsLeft
+                                        ) <= 0
                                             ? "Event Full"
                                             : "Register"}
                                     </button>
@@ -1596,27 +1480,29 @@ function AttendeeDashboard() {
                     My Registrations
                 </h3>
 
-                {registrations.length ===
-                0 ? (
+                {registrations.length === 0 ? (
+
                     <p>
                         You haven't registered
                         for any events yet.
                     </p>
+
                 ) : (
+
                     <div className="registration-grid">
 
                         {registrations.map(
-                            (
-                                registration
-                            ) => (
+                            (registration) => (
 
                                 <RegistrationCard
                                     key={
                                         registration.id
                                     }
+
                                     registration={
                                         registration
                                     }
+
                                     onRefresh={() =>
                                         refreshQR(
                                             registration.id
@@ -1691,9 +1577,7 @@ function RegistrationCard({
                     }
                     size={250}
                     level="H"
-                    includeMargin={
-                        true
-                    }
+                    includeMargin={true}
                 />
 
             </div>
@@ -1706,11 +1590,9 @@ function RegistrationCard({
             {!checkedIn && (
                 <button
                     className="secondary-btn"
-                    onClick={
-                        onRefresh
-                    }
+                    onClick={onRefresh}
                 >
-                    🔄 Refresh QR
+                    Refresh QR
                 </button>
             )}
 
