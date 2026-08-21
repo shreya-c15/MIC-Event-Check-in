@@ -27,21 +27,6 @@ MIC-Event-Check-in/
 
 Built for the Microsoft Innovation Club (MIC).
 
-# MIC Event Check-in
-
-A web-based event management and check-in system with organizer and attendee roles.
-
-## Features
-
-- Organizer and attendee authentication
-- Event creation
-- Event registration
-- Unique QR code for every attendee registration
-- QR-based check-in
-- Event search
-- Registration and check-in tracking
-- CSV export
-
 ## How to Run
 
 ### Backend
